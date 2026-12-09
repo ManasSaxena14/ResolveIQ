@@ -51,9 +51,21 @@ Sizes: 12, 14, 16, 20, 24 and 32, plus 48 for the About headline. Numbers use ta
 
 ## Logo
 
-An R whose leg resolves into a dot, on a ticket-stub tile with notched sides: a ticket
-comes in, a decision comes out. The tile is bottle green, the dot stamp violet. Never
-below 16 px, never recolored.
+A square whose top-right quarter has stepped out of it: three quarters form one solid
+block in ink, and the lifted quarter is stamp violet. It stands for the one ticket that
+needs attention, picked out of the pile, and it shares the rack's geometry of square slots.
+
+- **Construction.** A 36-unit grid in steps of 4: the block is `M0 4H16V20H32V36H0Z`, the
+  lifted quarter a 16-unit square at (20, 0). The gap between them is a quarter of the
+  lifted square, so the mark keeps its shape at 16 px.
+- **Color.** Ink and stamp from the active theme (bottle green and violet by day, pale
+  green and light violet by night). On app icons the mark is pale on a bottle-green tile.
+  The two colors are never swapped and never replaced by a gradient.
+- **Wordmark.** "ResolveIQ" in Archivo, weight 600, width 118%, tracking -0.01em, set at a
+  cap height of about half the mark. The space between mark and wordmark is 12 px at the
+  header size (a 28 px mark).
+- **Minimum size.** 16 px for the mark alone, 24 px when set with the wordmark. Keep clear
+  space of a quarter of the mark on every side.
 
 ## Deliberately avoided
 

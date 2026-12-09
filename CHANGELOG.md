@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- New brand mark: a square whose top-right quarter has stepped out of it, in ink and
+  stamp violet. It replaces the ticket-stub tile in the header, favicon, app icons, share
+  image and README logos. The mark follows the light and dark themes, and the construction
+  rules are in `frontend/DESIGN.md`
+
 ## [1.7.0] - 2026-11-25
 
 ### Added
