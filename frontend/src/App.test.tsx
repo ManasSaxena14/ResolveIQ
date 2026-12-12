@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { SAMPLE_TICKETS } from './lib/inbox'
+import { resetServer } from './lib/server'
 import { ANALYZE_RESPONSE, HEALTH, apiFetch, eventStreamResponse, jsonResponse, streamOf } from './test/fixtures'
 
 /** Every sample ticket scored, with the last one riskiest. */
@@ -48,6 +49,7 @@ function start(routes: Parameters<typeof apiFetch>[0] = ROUTES) {
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/')
+  resetServer()
 })
 
 afterEach(() => {
@@ -173,22 +175,50 @@ describe('Server state', () => {
     expect(screen.queryByText(/risk order could not be loaded/)).not.toBeInTheDocument()
   })
 
-  it('explains a sleeping server, then clears once it answers', async () => {
+  it('says nothing about a sleeping server while the visitor only reads', async () => {
     vi.useFakeTimers()
     let answer: (response: Response) => void = () => {}
     start({ ...ROUTES, '/health': () => new Promise<Response>((resolve) => (answer = resolve)) })
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
     await act(async () => {
-      vi.advanceTimersByTime(2600)
+      vi.advanceTimersByTime(3000)
     })
-    expect(screen.getByRole('status')).toHaveTextContent('waking up')
+    expect(screen.getByText('Waking up')).toBeInTheDocument()
+    expect(screen.queryByText('The server is starting')).not.toBeInTheDocument()
 
     await act(async () => {
       answer(jsonResponse(HEALTH))
     })
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getByText('Ready')).toBeInTheDocument()
+    expect(screen.queryByText('The server is ready')).not.toBeInTheDocument()
+  })
+
+  it('tells the visitor the server is starting when they need it, then that it is ready', async () => {
+    let answer: (response: Response) => void = () => {}
+    window.history.replaceState(null, '', '/#/monitoring')
+    start({ ...ROUTES, '/health': () => new Promise<Response>((resolve) => (answer = resolve)) })
+
+    expect(await screen.findByText('The server is starting', {}, { timeout: 4000 })).toBeInTheDocument()
+
+    await act(async () => {
+      answer(jsonResponse(HEALTH))
+    })
+    expect(screen.queryByText('The server is starting')).not.toBeInTheDocument()
+    expect(screen.getByText('The server is ready')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close this message' }))
+    expect(screen.queryByText('The server is ready')).not.toBeInTheDocument()
+  })
+
+  it('shows no message when the server is already up', async () => {
+    window.history.replaceState(null, '', '/#/monitoring')
+    start()
+
+    expect(await screen.findByText('Ready')).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('link', { name: 'Batch' })[0])
+    await userEvent.click(screen.getAllByRole('link', { name: 'Monitoring' })[0])
+    expect(screen.queryByText('The server is starting')).not.toBeInTheDocument()
+    expect(screen.queryByText('The server is ready')).not.toBeInTheDocument()
   })
 
   it('reads the wake-up request the page sent while loading', async () => {

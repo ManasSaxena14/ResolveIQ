@@ -3,6 +3,7 @@ import { getRecentRequests, getStats } from '../api/client'
 import type { RequestSummary, StatsResponse } from '../api/types'
 import { milliseconds, percent, relativeTime } from '../lib/format'
 import { QUEUES } from '../lib/inbox'
+import { needServer } from '../lib/server'
 
 const DRAFTS: Record<string, string> = {
   ok: 'Reply written',
@@ -19,6 +20,7 @@ export function MonitoringPage() {
 
   useEffect(() => {
     let active = true
+    needServer()
     Promise.all([getStats(), getRecentRequests(12)])
       .then(([summary, recent]) => {
         if (!active) return

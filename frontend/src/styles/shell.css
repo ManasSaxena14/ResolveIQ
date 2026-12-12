@@ -1,4 +1,4 @@
-/* App frame: top bar, wake notice, bottom navigation on narrow screens, page layout. */
+/* App frame: top bar, server notice, bottom navigation on narrow screens, page layout. */
 
 .app {
   min-height: 100vh;
@@ -128,11 +128,74 @@
   background: var(--ground);
 }
 
-.wake {
-  padding: 12px 24px;
-  background: var(--stamp-soft);
-  border-bottom: 1px solid var(--line);
+.notice-region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  width: min(380px, calc(100vw - 32px));
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 12px 16px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--stamp);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgb(18 59 44 / 0.16);
+  animation: notice-in var(--calm) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.notice[data-tone='ready'] {
+  border-left-color: var(--low);
+}
+.notice > div {
+  flex: 1;
+  min-width: 0;
+}
+.notice-title {
+  font-weight: 600;
+}
+.notice-text {
+  margin-top: 4px;
+  color: var(--muted);
   font-size: 0.875rem;
+}
+.notice-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+}
+.notice-close:hover {
+  background: var(--line-soft);
+  color: var(--ink);
+}
+.notice-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
 }
 
 main {
@@ -164,8 +227,9 @@ main {
   .topbar .nav {
     display: none;
   }
-  .wake {
-    padding: 12px 16px;
+  .notice-region {
+    right: 16px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
   }
   main {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));

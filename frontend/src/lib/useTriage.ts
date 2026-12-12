@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, analyzeTicketStream, scoreBatch } from '../api/client'
 import type { AnalysisEvent, AnalyzeResponse, Source } from '../api/types'
 import { toCsv } from './format'
+import { needServer } from './server'
 import { SAMPLE_TICKETS, type Ticket } from './inbox'
 
 export interface Score {
@@ -64,6 +65,7 @@ export function useTriage() {
   const analyze = useCallback(async (ticket: Ticket, again = false) => {
     if (started.current.has(ticket.id) && !again) return
     started.current.add(ticket.id)
+    needServer()
     const patch = (change: (r: TicketResult) => TicketResult) =>
       setResults((all) => ({ ...all, [ticket.id]: change(all[ticket.id] ?? EMPTY) }))
     patch(() => EMPTY)

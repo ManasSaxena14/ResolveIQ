@@ -183,6 +183,8 @@ own code has downloaded; a `preconnect` opens the connection even earlier. That 
 what wakes the sleeping API. The app then reads the answer to that same request instead
 of sending a second one, and until the API has answered it checks again every 2 seconds.
 The script is added at build time from `VITE_API_BASE` (see `vite.config.ts`).
+If the visitor asks for something before the API is up, a message tells them it is
+starting, and another tells them when it is ready.
 
 **How fast is waking up?** The first visit after a quiet period waits for Render to start
 the container, typically 30 to 60 seconds on the free tier, plus about 3 seconds for the

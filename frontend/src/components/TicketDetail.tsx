@@ -3,6 +3,7 @@ import { sendFeedback } from '../api/client'
 import type { AnalyzeResponse, Rating } from '../api/types'
 import { milliseconds, percent } from '../lib/format'
 import { ticketMeta, type Ticket } from '../lib/inbox'
+import { needServer } from '../lib/server'
 import type { TicketResult } from '../lib/useTriage'
 import { Draft } from './Draft'
 import { RiskScale } from './RiskScale'
@@ -14,6 +15,7 @@ function Vote({ requestId }: { requestId: string }) {
   const [error, setError] = useState('')
   const vote = async (value: Rating) => {
     setError('')
+    needServer()
     try {
       await sendFeedback(requestId, value)
       setRating(value)

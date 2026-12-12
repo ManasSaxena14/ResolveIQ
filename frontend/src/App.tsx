@@ -3,6 +3,7 @@ import { getHealth } from './api/client'
 import type { HealthResponse } from './api/types'
 import { Logo } from './components/Logo'
 import { href, useRoute, type PageKey } from './lib/router'
+import { dismissServerNotice, setServerReady, useServerNotice } from './lib/server'
 import { useTriage } from './lib/useTriage'
 import { AboutPage } from './pages/AboutPage'
 import { BatchPage } from './pages/BatchPage'
@@ -53,12 +54,14 @@ function useHealth() {
         const data = await getHealth()
         if (!active) return
         seen = true
+        setServerReady(true)
         setHealth(data)
         setDown(false)
         setWaking(false)
         schedule(30_000)
       } catch {
         if (!active) return
+        setServerReady(false)
         setDown(true)
         schedule(seen ? 5_000 : 2_000)
       } finally {
@@ -80,6 +83,35 @@ function statusOf({ health, down, waking }: ReturnType<typeof useHealth>): { tex
   if (down) return { text: 'Offline', tone: 'bad' }
   if (!health) return { text: 'Connecting', tone: 'wait' }
   return health.status === 'ok' ? { text: 'Ready', tone: 'good' } : { text: 'Partly ready', tone: 'wait' }
+}
+
+/**
+ * Shown only when the visitor asks for something while the API is still starting, then
+ * once more when it is up. See lib/server.ts.
+ */
+function ServerNoticePopup() {
+  const notice = useServerNotice()
+  return (
+    <div className="notice-region" role="status" aria-live="polite">
+      {notice && (
+        <div className="notice" data-tone={notice}>
+          <div>
+            <p className="notice-title">{notice === 'starting' ? 'The server is starting' : 'The server is ready'}</p>
+            <p className="notice-text">
+              {notice === 'starting'
+                ? 'It sleeps when nobody is using it and takes up to a minute to start. What you asked for will go through as soon as it is up.'
+                : 'Everything runs at full speed now.'}
+            </p>
+          </div>
+          <button type="button" className="notice-close" onClick={dismissServerNotice} aria-label="Close this message">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function App() {
@@ -160,12 +192,6 @@ export default function App() {
         </button>
       </header>
 
-      {server.waking && (
-        <div className="wake" role="status">
-          The free server is waking up after a quiet spell. This takes up to a minute, then everything is fast.
-        </div>
-      )}
-
       <main id="main" tabIndex={-1}>
         {route.page === 'triage' && <TriagePage triage={triage} item={route.item} />}
         {route.page === 'batch' && <BatchPage />}
@@ -176,6 +202,8 @@ export default function App() {
       <nav className="tabbar" aria-label="Pages">
         {links}
       </nav>
+
+      <ServerNoticePopup />
     </div>
   )
 }

@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file.
   clock. A script at the top of the page asks the API for `/health` while the page loads,
   before the app's code has downloaded, with a `preconnect` to the API address; the app
   reuses that answer and, until the API first answers, checks again every 2 seconds
+- A message appears when the visitor asks for something (opens or writes a ticket,
+  scores a file, votes or opens Monitoring) while the API is still starting, and a short
+  one when it is ready. Nothing is shown while they only read or when the API is already
+  up. This replaces the banner that appeared on every slow start
 - New brand mark: a square whose top-right quarter has stepped out of it, in ink and
   stamp violet. It replaces the ticket-stub tile in the header, favicon, app icons, share
   image and README logos. The mark follows the light and dark themes, and the construction

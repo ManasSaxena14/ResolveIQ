@@ -56,8 +56,13 @@ Behaviour worth knowing:
   stand.
 - When the server cannot be reached, the app says so, keeps checking and does again
   whatever failed once it is back. On free hosting the page itself wakes the server: a
-  script at the top of the HTML asks for `/health` while the page loads, the first health
-  check reuses that answer, and a slow answer is reported as the server waking up.
+  script at the top of the HTML asks for `/health` while the page loads, and the first
+  health check reuses that answer. The header shows "Waking up" until it answers, and
+  nothing else is shown while the visitor only reads. If they open or write a ticket,
+  score a file, vote or open Monitoring and the server has not answered within 1.5
+  seconds, a message says it is starting and the request will go through once it is up;
+  when it answers, a short message says it is ready. With the server up, no message
+  appears (`src/lib/server.ts`).
 - For tickets close to past ones, the XGBoost part of the risk uses its own quick guess at
   the queue, so a reason can name a different chance than the rack. The app says so.
 - Pages and tickets are addressed by hash (`/#/triage/<ticket>`, `/#/batch`), so links, a

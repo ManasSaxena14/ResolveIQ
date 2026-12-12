@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type DragEvent } from 'react'
 import { ApiError, scoreBatch } from '../api/client'
 import type { BatchResponse } from '../api/types'
 import { SAMPLE_CSV, percent, toCsv } from '../lib/format'
+import { needServer } from '../lib/server'
 
 const MAX_BYTES = 2_000_000
 const PAGE_SIZE = 25
@@ -31,6 +32,7 @@ export function BatchPage() {
     if (!file) return
     if (!file.name.toLowerCase().endsWith('.csv')) return setError('That file is not a CSV. Save it as CSV and choose it again.')
     if (file.size > MAX_BYTES) return setError('That file is over 2 MB. Split it and score the parts.')
+    needServer()
     setLoading(true)
     setFileName(file.name)
     try {
