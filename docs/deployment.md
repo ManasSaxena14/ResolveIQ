@@ -173,19 +173,24 @@ analyses and a batch, and it agrees with the full models closely (see [model_car
    Render adds a suffix when a name is taken; use the addresses it shows. After changing
    `VITE_API_BASE`, redeploy the static site so the build picks it up.
 
-3. Optional, keep the API awake: set the repository variable `RENDER_API_URL` to the API
-   address (GitHub > Settings > Secrets and variables > Actions > Variables). The
-   `keep-alive` workflow then pings `/health` every 14 minutes. One service running all
-   month uses about 744 of Render's 750 free instance hours, so leave other free Render
-   services off, or skip this step and let the API sleep.
+   The API is not kept awake around the clock. It sleeps when nobody uses it and starts
+   again when someone opens the web app (see below), so it uses instance hours only while
+   people are using it.
 
-**How fast is waking up?** Without the keep-alive, the first request after a quiet period
-waits for Render to start the container, typically 30 to 60 seconds on the free tier,
-plus about 3 seconds for the service itself. The bytecode is compiled at build time and
-the models are part of the build, so nothing is downloaded or compiled on wake-up. The web
-app loads instantly from the static site, pings the API as soon as it opens, and tells the
-visitor the server is waking while they type. Every request after that takes milliseconds
-plus the language model.
+**How the API wakes up.** The moment someone opens the link, the static site's page
+asks the API for `/health` from a small script at the top of the HTML, before the app's
+own code has downloaded; a `preconnect` opens the connection even earlier. That request is
+what wakes the sleeping API. The app then reads the answer to that same request instead
+of sending a second one, and until the API has answered it checks again every 2 seconds.
+The script is added at build time from `VITE_API_BASE` (see `vite.config.ts`).
+
+**How fast is waking up?** The first visit after a quiet period waits for Render to start
+the container, typically 30 to 60 seconds on the free tier, plus about 3 seconds for the
+service itself. The bytecode is compiled at build time and the models are part of the
+build, so nothing is downloaded or compiled on wake-up. The web app loads instantly from
+the static site and tells the visitor the server is waking while they read the sample
+tickets or type. Every request after that takes milliseconds plus the language model, and
+the API stays up until 15 minutes pass without a visitor.
 
 Try the lite runtime locally exactly as Render runs it:
 
@@ -263,7 +268,7 @@ The project uses only free software and free tiers. Nothing in it needs a paymen
 | Model storage | Hugging Face Hub, public model repositories | Free |
 | Public demo | Oracle Cloud Always Free (a server that never sleeps; card for identity check, not charged), or Render's free web service plus a free static site (sleeps after 15 idle minutes, no card) | Free |
 | HTTPS | Caddy with a Let's Encrypt certificate, on a free sslip.io name or your own domain | Free |
-| Keep-alive | A scheduled GitHub Actions workflow pinging the Render API | Free on a public repository, within Render's 750 free instance hours |
+| Waking the API | The web app sends a wake-up request as its page loads; nothing runs while nobody visits | Free, within Render's 750 free instance hours |
 | Experiment tracking | MLflow with a local SQLite file | Free |
 | Continuous integration | GitHub Actions on a public repository | Free |
 

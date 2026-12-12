@@ -107,8 +107,8 @@ Live demo: not deployed yet. Two free options, both without Docker
 
 - **Render**: `render.yaml` runs a lite build of the API (an 8-bit ONNX embedder, no
   PyTorch, a 50 MB bundle with a 257 MB memory footprint) plus the web app as a static site
-  that never sleeps and tells visitors when the API is waking. A free GitHub Actions job
-  can keep the API awake.
+  that never sleeps. The API sleeps when nobody uses it, and the page wakes it the moment
+  someone opens the link, then tells the visitor while it starts.
 - **Oracle Cloud Always Free**: a server that never sleeps, with 12 GB of memory and
   200 GB of disk, runs the full project behind free HTTPS.
 - Hugging Face Spaces now needs a paid plan to run apps, so it is not used.

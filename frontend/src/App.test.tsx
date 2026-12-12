@@ -190,4 +190,13 @@ describe('Server state', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getByText('Ready')).toBeInTheDocument()
   })
+
+  it('reads the wake-up request the page sent while loading', async () => {
+    window.__resolveiqWake = Promise.resolve(jsonResponse(HEALTH))
+    const api = start({ ...ROUTES, '/health': () => new Promise<Response>(() => {}) })
+
+    expect(await screen.findByText('Ready')).toBeInTheDocument()
+    expect(window.__resolveiqWake).toBeUndefined()
+    expect(api.calls).not.toContain('/health')
+  })
 })

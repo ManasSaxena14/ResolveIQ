@@ -55,8 +55,9 @@ Behaviour worth knowing:
   language model is unavailable and lists the articles found, while the queue and risk
   stand.
 - When the server cannot be reached, the app says so, keeps checking and does again
-  whatever failed once it is back. On free hosting a slow first answer is reported as the
-  server waking up.
+  whatever failed once it is back. On free hosting the page itself wakes the server: a
+  script at the top of the HTML asks for `/health` while the page loads, the first health
+  check reuses that answer, and a slow answer is reported as the server waking up.
 - For tickets close to past ones, the XGBoost part of the risk uses its own quick guess at
   the queue, so a reason can name a different chance than the rack. The app says so.
 - Pages and tickets are addressed by hash (`/#/triage/<ticket>`, `/#/batch`), so links, a

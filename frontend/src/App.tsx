@@ -31,7 +31,9 @@ function readTheme(): Theme | null {
 
 /**
  * Polls /health. On free hosting the API sleeps when idle and takes up to a minute to
- * wake, so a check that has not answered after a moment is reported as "waking".
+ * wake, so a check that has not answered after a moment is reported as "waking". The
+ * first check reuses the wake-up request the page sent while loading (see vite.config.ts),
+ * and until the API has answered once a failed check is retried after two seconds.
  */
 function useHealth() {
   const [health, setHealth] = useState<HealthResponse | null>(null)
@@ -40,6 +42,7 @@ function useHealth() {
 
   useEffect(() => {
     let active = true
+    let seen = false
     let timer = 0
     const schedule = (ms: number) => {
       timer = window.setTimeout(() => void check(), ms)
@@ -49,6 +52,7 @@ function useHealth() {
       try {
         const data = await getHealth()
         if (!active) return
+        seen = true
         setHealth(data)
         setDown(false)
         setWaking(false)
@@ -56,7 +60,7 @@ function useHealth() {
       } catch {
         if (!active) return
         setDown(true)
-        schedule(5_000)
+        schedule(seen ? 5_000 : 2_000)
       } finally {
         window.clearTimeout(slow)
       }

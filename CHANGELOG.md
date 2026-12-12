@@ -6,10 +6,18 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- The API is woken when someone opens the web app instead of being kept awake around the
+  clock. A script at the top of the page asks the API for `/health` while the page loads,
+  before the app's code has downloaded, with a `preconnect` to the API address; the app
+  reuses that answer and, until the API first answers, checks again every 2 seconds
 - New brand mark: a square whose top-right quarter has stepped out of it, in ink and
   stamp violet. It replaces the ticket-stub tile in the header, favicon, app icons, share
   image and README logos. The mark follows the light and dark themes, and the construction
   rules are in `frontend/DESIGN.md`
+
+### Removed
+
+- The keep-alive workflow that pinged the Render API every 14 minutes
 
 ## [1.7.0] - 2026-11-25
 

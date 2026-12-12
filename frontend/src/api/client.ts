@@ -42,10 +42,24 @@ function detailMessage(body: unknown, status: number): string {
   return `Request failed with status ${status}`
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+declare global {
+  interface Window {
+    /** The /health request the page sends while it loads, to wake a sleeping API. */
+    __resolveiqWake?: Promise<Response>
+  }
+}
+
+/** Hands over the wake-up request once, so the first health check reuses its answer. */
+function takeWakeRequest(): Promise<Response> | undefined {
+  const pending = window.__resolveiqWake
+  window.__resolveiqWake = undefined
+  return pending
+}
+
+async function request<T>(path: string, init?: RequestInit, pending?: Promise<Response>): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${BASE}${path}`, init)
+    response = await (pending ?? fetch(`${BASE}${path}`, init))
   } catch {
     throw new ApiError(0, 'The server cannot be reached. Check your connection and try again.')
   }
@@ -165,7 +179,7 @@ export function sendFeedback(requestId: string, rating: Rating, comment = ''): P
   })
 }
 
-export const getHealth = () => request<HealthResponse>('/health')
+export const getHealth = () => request<HealthResponse>('/health', undefined, takeWakeRequest())
 export const getStats = () => request<StatsResponse>('/stats')
 export const getRecentRequests = (limit = 50) =>
   request<RequestSummary[]>(`/requests?limit=${limit}`)
