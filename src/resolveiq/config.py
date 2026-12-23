@@ -64,6 +64,10 @@ class ProviderConfig(_StrictModel):
     model: str
     base_url: str
     api_key_env: str | None = None
+    # Overrides llm.max_tokens; reasoning models spend part of the budget on thinking.
+    max_tokens: int | None = Field(default=None, gt=0)
+    # Sent only when set, for models that accept it.
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
 
 
 FREE_OPENROUTER_SUFFIX = ":free"

@@ -266,7 +266,7 @@ The project uses only free software and free tiers. Nothing in it needs a paymen
 |---|---|---|
 | Code, data and models | Open-source libraries (MIT, BSD, Apache), fonts under the SIL Open Font License, the public ticket dataset (CC BY-NC 4.0) and open models (DistilBERT, bge-small, XGBoost) | Free |
 | Language model, local | Ollama with llama3.2 on your own machine | Free |
-| Language model, hosted | Groq (`llama-3.1-8b-instant`) or Gemini (`gemini-2.5-flash`) on their free tiers, or an OpenRouter `:free` model | Free, with daily request limits |
+| Language model, hosted | Groq (`openai/gpt-oss-20b`) or Gemini (`gemini-2.5-flash`) on their free tiers, or an OpenRouter `:free` model | Free, with daily request limits |
 | Model storage | Hugging Face Hub, public model repositories | Free |
 | Public demo | Oracle Cloud Always Free (a server that never sleeps; card for identity check, not charged), or Render's free web service plus a free static site (sleeps after 15 idle minutes, no card) | Free |
 | HTTPS | Caddy with a Let's Encrypt certificate, on a free sslip.io name or your own domain | Free |

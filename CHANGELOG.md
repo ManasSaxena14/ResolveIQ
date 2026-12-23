@@ -19,6 +19,12 @@ All notable changes to this project are documented in this file.
   image and README logos. The mark follows the light and dark themes, and the construction
   rules are in `frontend/DESIGN.md`
 
+### Fixed
+
+- Groq shut down `llama-3.1-8b-instant` on 2026-08-16, so drafted replies on Groq would
+  have failed. The Groq provider now uses `openai/gpt-oss-20b` with low reasoning effort
+  and a larger token budget, both set per provider in the config
+
 ### Removed
 
 - The keep-alive workflow that pinged the Render API every 14 minutes

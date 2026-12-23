@@ -61,7 +61,9 @@ def test_openai_compatible_providers(provider, monkeypatch):
     assert client.complete(MESSAGES) == "Hello"
     assert captured[0].url.path.endswith("/chat/completions")
     assert captured[0].headers["Authorization"] == "Bearer test-key"
-    assert json.loads(captured[0].content)["max_tokens"] == config.max_tokens
+    assert json.loads(captured[0].content)["max_tokens"] == (
+        config.active.max_tokens or config.max_tokens
+    )
 
 
 def test_gemini_moves_system_prompt_to_system_instruction(monkeypatch):
@@ -155,6 +157,24 @@ def test_openai_compatible_streams_sse(monkeypatch):
 
     assert "".join(client.stream(MESSAGES)) == "Refunds take 5 days."
     assert captured[0].headers["Authorization"] == "Bearer test-key"
+
+
+def test_groq_sends_reasoning_settings_and_ignores_the_reasoning_text(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    config = _config("groq")
+    config.active.max_tokens = 1024
+    config.active.reasoning_effort = "low"
+    captured: list[httpx.Request] = []
+    body = (
+        'data: {"choices":[{"delta":{"reasoning":"The user asks about refunds."}}]}\n\n'
+        'data: {"choices":[{"delta":{"content":"Refunds take 5 days."}}]}\n\n'
+        "data: [DONE]\n\n"
+    )
+    client = create_llm_client(config, http_client=_client_streaming(body, captured))
+
+    assert list(client.stream(MESSAGES)) == ["Refunds take 5 days."]
+    sent = json.loads(captured[0].content)
+    assert (sent["max_tokens"], sent["reasoning_effort"], sent["stream"]) == (1024, "low", True)
 
 
 def test_gemini_streams_sse(monkeypatch):

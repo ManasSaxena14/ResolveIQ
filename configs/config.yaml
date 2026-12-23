@@ -44,7 +44,9 @@ llm:
       base_url: https://generativelanguage.googleapis.com/v1beta
       api_key_env: GEMINI_API_KEY
     groq:
-      model: llama-3.1-8b-instant
+      model: openai/gpt-oss-20b   # replaces llama-3.1-8b-instant, shut down on 2026-08-16
+      max_tokens: 1024            # it reasons before it answers, within the same budget
+      reasoning_effort: low
       base_url: https://api.groq.com/openai/v1
       api_key_env: GROQ_API_KEY
     openrouter:

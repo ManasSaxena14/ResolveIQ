@@ -54,7 +54,8 @@ class _HTTPClient:
         self.base_url = provider_config.base_url.rstrip("/")
         self.api_key_env = provider_config.api_key_env
         self.temperature = temperature
-        self.max_tokens = max_tokens
+        self.max_tokens = provider_config.max_tokens or max_tokens
+        self.reasoning_effort = provider_config.reasoning_effort
         self._http = http_client or httpx.Client(timeout=timeout_seconds)
 
     def _api_key(self) -> str:
@@ -157,13 +158,19 @@ class OpenAICompatibleClient(_HTTPClient):
         super().__init__(*args, **kwargs)
         self.provider = provider
 
-    def complete(self, messages: Sequence[ChatMessage]) -> str:
-        payload = {
+    def _payload(self, messages: Sequence[ChatMessage]) -> dict[str, Any]:
+        payload: dict[str, Any] = {
             "model": self.model,
             "messages": list(messages),
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
+        return payload
+
+    def complete(self, messages: Sequence[ChatMessage]) -> str:
+        payload = self._payload(messages)
         headers = {"Authorization": f"Bearer {self._api_key()}"}
         data = self._post(f"{self.base_url}/chat/completions", payload, headers)
         try:
@@ -172,13 +179,7 @@ class OpenAICompatibleClient(_HTTPClient):
             raise LLMError(f"Unexpected response format from {self.provider}") from exc
 
     def stream(self, messages: Sequence[ChatMessage]) -> Iterator[str]:
-        payload = {
-            "model": self.model,
-            "messages": list(messages),
-            "temperature": self.temperature,
-            "max_tokens": self.max_tokens,
-            "stream": True,
-        }
+        payload = {**self._payload(messages), "stream": True}
         headers = {"Authorization": f"Bearer {self._api_key()}"}
         for event in self._sse_payloads(f"{self.base_url}/chat/completions", payload, headers):
             try:
